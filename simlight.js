@@ -28,7 +28,8 @@ function cord(g,x,y0,y1,w){g.strokeStyle="#1b1d20";g.lineWidth=w||2;g.beginPath(
 function kitchen(){
  const WIN=any([mask([[75,72],[205,152],[205,449],[178,453],[160,458],[146,464],[119,470],[119,620],[75,646]],1.5),mask([[142,492],[152,492],[156,520],[158,590],[151,601],[142,606]],1.5)]),CEIL=mask([[115,0],[962,0],[822,120],[254,120],[208,86]],4),TABLE=mask([[119,466],[150,451],[376,452],[346,468]],2);
  const SP=[[348,24,690],[872,24,668],[408,98,622],[500,108,615],[702,108,615],[794,98,622]],MX=602,MY=58,PX=247,PY=268;
- return{w:1064,h:712,win:WIN,lamps:[
+ return{w:1064,h:712,win:WIN,
+ zones:[[[498,39,706,79]],SP.map(([x,y])=>[x-18,y-9,x+18,y+9]),[[195,223,299,283],[238,52,256,223]],[[471,300,971,324]]],lamps:[
  {n:"Головний світильник",p:2.5,l(x,y){const c=y<130?CEIL(x,y):0,dy=y-MY;
    let s=.2*G(x-MX,y-MY-4,210,52)*c;
    if(dy>0)s+=(1-c*.8)*(.40*G(x-MX,0,360+dy*.35,1)*sm(0,90,dy)+.28*G(x-MX,y-610,330,150));
@@ -61,7 +62,8 @@ function bedroom(){
   LEGS=[mask(box(395,689,410,738),1.5),mask(box(862,689,877,738),1.5)],
   SH=[mask([[420,444],[445,444],[450,475],[415,475]],1.5),mask([[814,444],[840,444],[845,475],[809,475]],1.5)],
   MX=640,MY=70,LX=[432,827],SX=[462,795],SY=352,FLOOR=mask([[0,800],[338,590],[932,590],[1264,800],[1264,848],[0,848]],3);
- return{w:1264,h:848,win:WIN,lamps:[
+ return{w:1264,h:848,win:WIN,
+ zones:[[[544,52,736,93]],SX.map(x=>[x-14,SY-30,x+14,SY+30]),LX.map(x=>[x-42,436,x+42,508]),[[412,672,860,702]]],lamps:[
  {n:"Головний світильник",p:2.5,l(x,y){const c=y<192?CEIL(x,y):0,dy=y-MY;
     let s=.26*G(x-MX,y-MY,300,85)*c+.07;
     if(dy>0)s+=(1-c*.7)*(.34*G(x-MX,0,470+dy*.3,1)*sm(0,150,dy)+.26*G(x-MX,y-640,430,190));
@@ -107,7 +109,8 @@ function office(){
  [3.5,5.1,7.4].forEach(z=>[-2.45,0,2.45].forEach(X=>{PAN.push({q:[proj(X-.33,z+.62),proj(X+.33,z+.62),proj(X+.33,z),proj(X-.33,z)],c:proj(X,z+.28),fx:640+700*X/z,fy:420+945/(z+.3),s:700/z})}));
  const BARS=[[890,1130,388,130],[42,232,396,130],[352,452,420,262],[778,882,420,262]];
  const DL=[[1172,566,1128,505,1.05],[272,562,252,512,.95],[462,490,442,462,.55],[766,490,787,462,.55]];
- return{w:1264,h:848,win:WIN,lamps:[
+ return{w:1264,h:848,win:WIN,
+ zones:[PAN.map(({q})=>{const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}),BARS.flatMap(([a,b,y,top])=>[[a,y-12,b,y+8],...[a+(b-a)*.16,b-(b-a)*.16].map(x=>[x-6,top,x+6,y])]),DL.map(([bx,by,hx,hy,k])=>[hx-22*k,hy-24*k,hx+22*k,by+4]),[[336,302,1010,321]]],lamps:[
  {n:"Панелі 60×60",p:2.4,l(x,y){const c=y<315?CEIL(x,y):0;let s=.2;
     for(const p of PAN){if(c>0)s+=.075*c*G(x-p.c[0],y-p.c[1],p.s*.62,p.s*.2);if(y>470)s+=.12*G(x-p.fx,y-p.fy,p.s*1.15,p.s*.34)*sm(470,530,y)}
     if(y>285)s+=(1-c)*(.2*sm(285,360,y)+.12*G(x-660,y-420,520,150));return s},
@@ -140,7 +143,7 @@ function build(R,w){const D=R.def,h=Math.round(w*D.h/D.w),N=w*h,k=D.w/w,c=docume
  const g=c.getContext("2d");g.drawImage(R.img,0,0,w,h);const base=g.getImageData(0,0,w,h).data,L=D.lamps.map(()=>new Float32Array(N)),W=new Float32Array(N);
  for(let y=0;y<h;y++){const Y=(y+.5)*k;for(let x=0;x<w;x++){const i=y*w+x,X=(x+.5)*k;W[i]=D.win(X,Y);for(let j=0;j<L.length;j++)L[j][i]=D.lamps[j].l(X,Y)}}
  return{w,h,base,L,W,sum:new Float32Array(N),key:""}}
-function render(R,M,cv,K,on){const D=R.def,key=on.join("");
+function render(R,M,cv,K,on,br){br=br>=0&&br<=1?br:1;const D=R.def,key=on.join("");
  if(M.key!==key){const cnt=on.reduce((a,b)=>a+b,0),expo=cnt>1?1/(1+.2*(cnt-1)):1,bounce=.05*cnt,S=M.sum;
   /* p — потужність головного світильника; коли він увімкнений, яскраві місця мʼяко стискаються, щоб не вигорали */
   const P=D.lamps.map(l=>l.p||1),big=on.some((v,j)=>v&&P[j]>1),KN=.7,TOP=1.08-KN;
@@ -151,9 +154,9 @@ function render(R,M,cv,K,on){const D=R.def,key=on.join("");
  const A=[.17,.19,.235],U=[.105,.14,.225];
  for(let i=0,q=0;i<S.length;i++,q+=4){const w=W[i],l=S[i];
   for(let j=0;j<3;j++){let p=s[q+j];if(w)p*=1-w*(1-p*p/65025); /* контраст у вікні, щоб було видно жалюзі й дерева */
-   const v=(p*(A[j]+(U[j]-A[j])*w+l*c[j])*4.012)|0;d[q+j]=TONE[v>2047?2047:v]}d[q+3]=255}
+   const v=(p*(A[j]+(U[j]-A[j])*w+l*br*c[j])*4.012)|0;d[q+j]=TONE[v>2047?2047:v]}d[q+3]=255}
  g.putImageData(out,0,0);
- const col=al=>`rgba(${a.map(Math.round)},${al})`;
+ const col=al=>`rgba(${a.map(Math.round)},${al*(.3+.7*br)})`;
  g.save();g.scale(M.w/D.w,M.h/D.h);D.lamps.forEach((lp,j)=>{g.save();lp.d(g,col,!!on[j]);g.restore()});g.restore()}
 
 window.TeLight={
@@ -167,8 +170,11 @@ window.TeLight={
    delete WAIT[room];live().forEach(j=>j.ok())},30);
   im.onerror=fail;im.src=base+"sim-"+room+".webp"},
  ready:room=>!!CACHE[room],
- paint(room,cv,K){const R=CACHE[room];if(R)render(R,R.big,cv,K,ON[room])},
- thumb(room,cv,K){const R=CACHE[room];if(R)render(R,R.small,cv,K,ON[room])},
+ paint(room,cv,K,br){const R=CACHE[room];if(R)render(R,R.big,cv,K,ON[room],br)},
+ thumb(room,cv,K,br){const R=CACHE[room];if(R)render(R,R.small,cv,K,ON[room],br)},
+ /* номер світильника під пальцем (fx, fy, tol — частки розміру фото) або -1; з кількох поруч — найближчий */
+ pick(room,fx,fy,tol){const R=CACHE[room];if(!R)return-1;const D=R.def,x=fx*D.w,y=fy*D.h;let best=-1,bd=tol*D.w,ba=1e12;
+  D.zones.forEach((list,i)=>{for(const[x0,y0,x1,y1]of list){const d=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1)),ar=(x1-x0)*(y1-y0);if(d<bd-.01||(d<=bd+.01&&ar<ba)){best=i;bd=d;ba=ar}}});return best},
  lamps(room){const D=CACHE[room]?CACHE[room].def:DEF[room]&&DEF[room]();return D?D.lamps.map((l,i)=>({n:l.n,on:!!ON[room][i]})):[]},
  toggle(room,i){if(ON[room]&&i>=0&&i<ON[room].length)ON[room][i]=ON[room][i]?0:1;return!!(ON[room]&&ON[room][i])}
 };
