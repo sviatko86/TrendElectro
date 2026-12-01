@@ -1053,4 +1053,3 @@ p>.btn,p>.go,.empty>.btn,.empty>.go{margin:5px 8px 5px 0}
 .tmoon-on #cartBtn.tcart-full .tcart-d{opacity:0}
 .tmoon-on #cartBtn.tcart-full .tcart-n{opacity:1}
 .tmoon-on #cartBtn #cnt{z-index:2;top:-5px;left:auto;right:-6px;background:#e60023;color:#fff}
-.simw{position:relative}.telhint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(17,24,28,.72);color:#fff;font:700 12px Manrope,system-ui,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;backdrop-filter:blur(4px)}.telhint[hidden]{display:none}
