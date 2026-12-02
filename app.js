@@ -1043,7 +1043,7 @@ async function boot(){
  loadBanners();loadPromos();
  const pf=(async()=>{try{const g=await sb.auth.getSession();me=g.data.session?g.data.session.user:null;await loadProf()}catch(e){}})();
  try{await Promise.all([loadProducts(),loadSettings(),loadCats(),fetch(BASE+"img/map.json").then(r=>r.ok?r.json():[]).then(a=>{IMG=new Set(a)}).catch(()=>{}),fetch(BASE+"img/smap.json").then(r=>r.ok?r.json():[]).then(a=>{IMGS=new Set(a)}).catch(()=>{})]);imgMap()}catch(e){$("view").innerHTML='<div class="empty">Не вдалося завантажити каталог. Перевірте інтернет і оновіть сторінку.</div>';return}
- applyOrders();regBar();document.body.classList.toggle("fxon",!SHOP.anim_off);document.body.classList.toggle("teglow",!!SHOP.glow_on);document.body.classList.toggle("tehitrun",!SHOP.hit_run_off);tefxApply();document.documentElement.classList.toggle("tmoon-on",!SHOP.tmoon_off&&!!document.querySelector("#thBtn .tsq-art")&&!!document.querySelector("#cartBtn .tsq-art"));try{localStorage.setItem("te_tmoon",SHOP.tmoon_off?"0":"1")}catch(e){}applyLayout();build();ALLN=[];collectN(ROOT);initChat();drawFooter();
+ applyOrders();regBar();document.body.classList.toggle("fxon",!SHOP.anim_off);document.body.classList.toggle("teglow",!!SHOP.glow_on);document.body.classList.add("tehitrun");tefxApply();document.documentElement.classList.toggle("tmoon-on",!SHOP.tmoon_off&&!!document.querySelector("#thBtn .tsq-art")&&!!document.querySelector("#cartBtn .tsq-art"));try{localStorage.setItem("te_tmoon",SHOP.tmoon_off?"0":"1")}catch(e){}applyLayout();build();ALLN=[];collectN(ROOT);initChat();drawFooter();
  await pf;
  route();drawCart();idxWarm();
  if(CATBG)setTimeout(catRefresh,1500);
