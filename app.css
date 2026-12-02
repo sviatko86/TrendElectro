@@ -123,6 +123,7 @@ footer b{color:#fff;display:block;margin-bottom:10px;font-size:15px}footer a{dis
 .dh{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line);font-weight:800;font-size:18px}.dh button{border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1}
 .dl{flex:1;overflow:auto;padding:6px 16px;overscroll-behavior:contain}.dl.flush{padding:0}
 .row{display:grid;grid-template-columns:56px 1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.row a{text-decoration:none;font-weight:600;font-size:14px;line-height:1.35}.row .rth{grid-row:span 2;width:56px;height:56px;border-radius:8px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}.row .rth img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px}
+.row{position:relative;padding-top:24px}.row .cartrm{position:absolute;top:2px;right:0;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--mute);font-size:15px;line-height:1;cursor:pointer;padding:0}.row .cartrm:hover{background:var(--line);color:var(--ink,#15191c)}
 .qty{display:flex;gap:8px;align-items:center;font-weight:700}.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
 .df{padding:16px;border-top:1px solid var(--line);display:grid;gap:9px}.df[hidden]{display:none}
 .df input,.df select,.ibox input{width:100%;height:46px;padding:0 12px;border-radius:var(--rs);border:1px solid var(--line);background:var(--bg);outline:none}.df input:focus,.df select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,186,181,.18)}
@@ -1073,9 +1074,17 @@ body.tefx-words h1.ptitle:not(.tefx-in) .tefx-w{opacity:0;transform:translateY(.
 .tefx-caret{display:inline-block;width:2px;height:.9em;margin-left:3px;background:#0ABAB5;vertical-align:-.08em;animation:tefxblink .8s steps(1) infinite}
 @keyframes tefxblink{50%{opacity:0}}
 
-/* Мітки «Хіт продажу», «Новинка», «Спецпропозиція» на товарах: чорний фон і тепла лінія 2700K, що біжить по краю (вимикач hit_run_off в адмінці) */
+/* Мітки Хіт/Новинка/Спецпропозиція: чорний фон, тепле світло 2700K біжить ПІД рамкою і сяє з-за неї; вкладки Новинки/Розпродаж/Спец. як «Хіти продажу» (вимикач hit_run_off в адмінці) */
 @property --te-hra{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes te-hit-run{to{--te-hra:360deg}}
-body.tehitrun .bd.h,body.tehitrun .bd.n,body.tehitrun .bd.p{background:#15191c;position:relative;isolation:isolate}
-body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--te-hra),rgba(255,166,61,.1) 0 25%,rgba(255,166,61,.55) 55%,#ffa63d 78%,#ffeab8 96%,rgba(255,166,61,.1) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:te-hit-run 2.6s linear infinite;filter:drop-shadow(0 0 3px rgba(255,166,61,.9))}
-@media (prefers-reduced-motion:reduce){body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{animation:none;background:rgba(255,166,61,.75)}}
+body.tehitrun .bd.h,body.tehitrun .bd.n,body.tehitrun .bd.p{background:#15191c;position:relative}
+body.tehitrun .bd.n{color:#a4f5b0}
+body.tehitrun .bd.p{color:#ffd54a}
+body.tehitrun .bds .bd{overflow:visible}
+body.tehitrun .bds,body.tehitrun .spbox,body.tehitrun .bds2{isolation:isolate}
+body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{content:"";position:absolute;inset:-3px;border-radius:inherit;z-index:-1;pointer-events:none;background:conic-gradient(from var(--te-hra),rgba(255,166,61,.3) 0 25%,rgba(255,166,61,.65) 55%,#ffa63d 78%,#fff0c8 96%,rgba(255,166,61,.3) 100%);filter:blur(1.6px);animation:te-hit-run 2.6s linear infinite}
+@media (prefers-reduced-motion:reduce){body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{animation:none;background:rgba(255,166,61,.8)}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ body.tehitrun .htab{font-size:19px;padding:8px 22px;border-radius:12px;border-bottom-color:transparent}
+ body.tehitrun .htab.on{background:var(--acc);color:var(--accink,#062826);box-shadow:0 8px 18px rgba(10,186,181,.28)}
+}

@@ -797,7 +797,7 @@ const save=()=>SV("te_cart",cart);
 function totals(ids){let s=0;ids.forEach(i=>s+=price(M[i])*cart[i]);const d=Math.max(prof?(+prof.discount_percent||0):0,bdPct(),cardPct(),promoPct,loyOne(s));return{s,d,t:Math.round(s*(100-d))/100}}
 function drawCart(){stkClamp();
  const ids=Object.keys(cart).filter(i=>M[i]);let n=0;
- $("lines").innerHTML=ids.length?ids.map(i=>{const p=M[i],q=cart[i];n+=q;const u="#/p/"+encodeURIComponent(i);return `<div class="row"><a class="rth" href="${u}" aria-label="${esc(p.n)}">${img(p.img,120,120)}</a><a href="${u}">${esc(p.n)}</a><b>${money(price(p)*q)}</b><div class="qty"><button data-m="${esc(i)}" aria-label="Менше">−</button>${q}<button data-p="${esc(i)}" aria-label="Більше">+</button></div><span class="sku">${money(price(p))} / шт.</span></div>`}).join(""):'<div class="empty">Кошик поки порожній.<br>Додайте товари з каталогу — і оформлення займе хвилину.<br><br><a class="btn" href="#/c/">До каталогу</a></div>';
+ $("lines").innerHTML=ids.length?ids.map(i=>{const p=M[i],q=cart[i];n+=q;const u="#/p/"+encodeURIComponent(i);return `<div class="row"><button type="button" class="cartrm" data-cartrm="${esc(i)}" aria-label="Видалити з кошика">✕</button><a class="rth" href="${u}" aria-label="${esc(p.n)}">${img(p.img,120,120)}</a><a href="${u}">${esc(p.n)}</a><b>${money(price(p)*q)}</b><div class="qty"><button data-m="${esc(i)}" aria-label="Менше">−</button>${q}<button data-p="${esc(i)}" aria-label="Більше">+</button></div><span class="sku">${money(price(p))} / шт.</span></div>`}).join(""):'<div class="empty">Кошик поки порожній.<br>Додайте товари з каталогу — і оформлення займе хвилину.<br><br><a class="btn" href="#/c/">До каталогу</a></div>';
  const t=totals(ids);$("sum").textContent=money(t.t);$("cnt").textContent=n||"";$("cartBtn").classList.toggle("tcart-full",n>0);$("bcnt").textContent=n||"";$("form").hidden=!ids.length;
  $("dinfo").textContent=t.d>0?"Знижка "+t.d+"%: −"+money(Math.round((t.s-t.t)*100)/100):"";if(SHOP.parts_on)payOpts();
  const f=Object.keys(fav).length;$("fcnt").textContent=f||"";$("bfcnt").textContent=f||"";
@@ -982,6 +982,7 @@ document.addEventListener("click",e=>{
  if(d.a){cart[d.a]=(cart[d.a]||0)+1;save();drawCart();toast("Додано в кошик",1);return}
  if(d.f){setFav(d.f);return}
  if(d.p){cart[d.p]++;save();drawCart();return}
+ if(d.cartrm){delete cart[d.cartrm];save();drawCart();return}
  if(d.m){cart[d.m]--;if(cart[d.m]<1)delete cart[d.m];save();drawCart();return}
  if(d.q){const i=$("pq");i.value=Math.max(1,Math.min(999,(+i.value||1)+(+d.q)));return}
  if(d.sall!==undefined){goSearch();return}
