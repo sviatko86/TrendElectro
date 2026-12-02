@@ -1070,3 +1070,5 @@ body.tefx-beam .bd.h{border:1px solid transparent;background:linear-gradient(#15
 body.tefx-words h1.ptitle .tefx-w{display:inline-block;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--tefx-i)*55ms)}
 body.tefx-words h1.ptitle:not(.tefx-in) .tefx-w{opacity:0;transform:translateY(.45em)}
 @media(prefers-reduced-motion:reduce){body.tefx-beam .bd.h{animation:none}}
+.tefx-caret{display:inline-block;width:2px;height:.9em;margin-left:3px;background:#0ABAB5;vertical-align:-.08em;animation:tefxblink .8s steps(1) infinite}
+@keyframes tefxblink{50%{opacity:0}}

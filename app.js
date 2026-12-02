@@ -203,7 +203,7 @@ function teGreetHtml(){teGreetRv=false;if(!SHOP.greet_on)return"";
 let teGlowRaf=0,teGlowEv=null;
 document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!document.body.classList.contains("teglow"))return;teGlowEv=e;if(teGlowRaf)return;teGlowRaf=requestAnimationFrame(()=>{teGlowRaf=0;const ev=teGlowEv,c=ev&&ev.target&&ev.target.closest?ev.target.closest(".card"):null;if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--tgx",Math.round(ev.clientX-r.left)+"px");c.style.setProperty("--tgy",Math.round(ev.clientY-r.top)+"px")})},{passive:true});
 /* ---------- живі ефекти (кожен вимикається окремо в адмінці, за замовчуванням вимкнені) ---------- */
-const tefxCls={fx_magnet:"tefx-magnet",fx_tilt:"tefx-tilt",fx_fly:"tefx-fly",fx_words:"tefx-words",fx_focus:"tefx-focus",fx_beam:"tefx-beam"};
+const tefxCls={fx_magnet:"tefx-magnet",fx_tilt:"tefx-tilt",fx_fly:"tefx-fly",fx_words:"tefx-words",fx_focus:"tefx-focus",fx_beam:"tefx-beam",fx_type:"tefx-type"};
 function tefxOn(k){return document.body.classList.contains(tefxCls[k])}
 function tefxApply(){for(const k in tefxCls)document.body.classList.toggle(tefxCls[k],!!(SHOP&&SHOP[k]))}
 const tefxFine=matchMedia("(hover:hover) and (pointer:fine)"),tefxCalm=matchMedia("(prefers-reduced-motion:reduce)");
@@ -230,12 +230,28 @@ document.addEventListener("click",e=>{
 },true);
 /* заголовок сторінки з'являється по словах */
 const tefxMo=new MutationObserver(()=>{
- if(!tefxOn("fx_words")||tefxCalm.matches)return;const h=document.querySelector("#view h1.ptitle:not([data-tefx])");if(!h)return;h.dataset.tefx="1";
+ if(!tefxOn("fx_words")||tefxOn("fx_type")||tefxCalm.matches)return;const h=document.querySelector("#view h1.ptitle:not([data-tefx])");if(!h)return;h.dataset.tefx="1";
  if(h.children.length||h.textContent.length>140)return;const w=h.textContent.trim().split(/\s+/);h.textContent="";
  w.forEach((x,i)=>{const s=document.createElement("span");s.className="tefx-w";s.style.setProperty("--tefx-i",i);s.textContent=x;h.appendChild(s);if(i<w.length-1)h.appendChild(document.createTextNode(" "))});
  requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add("tefx-in")));
 });
 tefxMo.observe(document.getElementById("view")||document.body,{childList:true});
+/* друкарська машинка: головні заголовки розділів друкуються по літерах */
+function tefxTypeRun(h,t){
+ const s=document.createElement("span"),c=document.createElement("span");s.setAttribute("aria-hidden","true");c.className="tefx-caret";c.setAttribute("aria-hidden","true");
+ h.textContent="";h.appendChild(s);h.appendChild(c);let i=0;const d=Math.max(25,Math.min(60,900/t.length));
+ (function st(){if(!h.isConnected)return;i++;s.textContent=t.slice(0,i);if(i<t.length)setTimeout(st,d);else setTimeout(()=>{c.remove();h.style.minHeight=""},700)})();
+}
+const tefxIo="IntersectionObserver" in window?new IntersectionObserver(l=>{l.forEach(x=>{if(!x.isIntersecting)return;tefxIo.unobserve(x.target);const h=x.target;if(h.isConnected&&h.dataset.tefxT)tefxTypeRun(h,h.dataset.tefxT)})},{threshold:.4}):null;
+const tefxMt=new MutationObserver(()=>{
+ if(!tefxOn("fx_type")||tefxCalm.matches)return;
+ document.querySelectorAll("#view h1.ptitle:not([data-tefx-t]),#view .sech h2:not([data-tefx-t])").forEach(h=>{
+  const t=h.textContent.trim();if(!t||t.length>60||h.children.length)return;
+  h.dataset.tefxT=t;h.setAttribute("aria-label",t);h.style.minHeight=h.offsetHeight+"px";
+  if(h.tagName==="H1"||!tefxIo)tefxTypeRun(h,t);else{h.textContent="";tefxIo.observe(h)}
+ });
+});
+tefxMt.observe(document.getElementById("view")||document.body,{childList:true});
 
 function route(){
  if(!/^#\/l\//.test(curH())&&Object.keys(LCART).length){Object.keys(LCART).forEach(id=>{if(M[id])cart[id]=Math.min(999,(cart[id]||0)+LCART[id])});LCART={};save();drawCart()}
