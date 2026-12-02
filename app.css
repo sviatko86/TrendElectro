@@ -1073,13 +1073,9 @@ body.tefx-words h1.ptitle:not(.tefx-in) .tefx-w{opacity:0;transform:translateY(.
 .tefx-caret{display:inline-block;width:2px;height:.9em;margin-left:3px;background:#0ABAB5;vertical-align:-.08em;animation:tefxblink .8s steps(1) infinite}
 @keyframes tefxblink{50%{opacity:0}}
 
-/* Тепле світло 2700K біжить по «Хіти продажу» і активній вкладці Новинки/Розпродаж/Спец. пропозиції (вимикач hit_run_off в адмінці) */
+/* Мітки «Хіт продажу», «Новинка», «Спецпропозиція» на товарах: чорний фон і тепла лінія 2700K, що біжить по краю (вимикач hit_run_off в адмінці) */
 @property --te-hra{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes te-hit-run{to{--te-hra:360deg}}
-body.tehitrun .hm .sech h2.terunhit,body.tehitrun .htab.on{position:relative;isolation:isolate}
-body.tehitrun .hm .sech h2.terunhit{box-shadow:0 8px 22px rgba(255,166,61,.38)}
-body.tehitrun .htab.on{padding-left:16px;padding-right:16px;border-radius:12px;border-bottom-color:transparent}
-body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before,body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{content:"";position:absolute;inset:-4px;border-radius:16px;pointer-events:none;background:conic-gradient(from var(--te-hra),rgba(255,166,61,.12) 0 30%,rgba(255,166,61,.55) 55%,#ffa63d 78%,#ffe3a8 96%,rgba(255,166,61,.12) 100%);animation:te-hit-run 3s linear infinite}
-body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before{padding:4px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
-body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{z-index:-1;filter:blur(12px);opacity:.9}
-@media (prefers-reduced-motion:reduce){body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before,body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{animation:none;background:rgba(255,166,61,.7)}}
+body.tehitrun .bd.h,body.tehitrun .bd.n,body.tehitrun .bd.p{background:#15191c;position:relative;isolation:isolate}
+body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--te-hra),rgba(255,166,61,.1) 0 25%,rgba(255,166,61,.55) 55%,#ffa63d 78%,#ffeab8 96%,rgba(255,166,61,.1) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:te-hit-run 2.6s linear infinite;filter:drop-shadow(0 0 3px rgba(255,166,61,.9))}
+@media (prefers-reduced-motion:reduce){body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{animation:none;background:rgba(255,166,61,.75)}}
