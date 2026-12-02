@@ -333,14 +333,14 @@ async function tProducts(){
  if(!TREE.length){try{await loadTree()}catch(e){return fail(e)}}
  const tops=sk(treeModel()).map(n=>n.name);
  $("pane").innerHTML=`<div class="box"><div class="psrch"><input id="pq" type="search" placeholder="Пошук: назва або артикул" value="${esc(PQ.q)}"><select id="pc"><option value="">Усі категорії</option>${tops.map(c=>`<option${PQ.cat===c?" selected":""}>${esc(c)}</option>`).join("")}</select><button data-act="psearch">Знайти</button></div>
-<div class="pfl">${PFL.map(f=>`<button type="button" class="chip2${PQ.f===f[0]?" on":""}" data-pfl="${f[0]}">${f[1]}</button>`).join("")}</div>
+<p class="mut" id="pvitnote" style="margin:0 0 8px">Хіти продажу, Новинки та Спецпропозиції тепер у вкладці <button type="button" class="chip2" data-tab="show">Вітрини</button></p><div class="pfl">${PFL.map(f=>`<button type="button" class="chip2${PQ.f===f[0]?" on":""}" data-pfl="${f[0]}">${f[1]}</button>`).join("")}</div>
 <div class="rw"><span class="mut" id="pfound"></span><button class="sec" data-act="pnew">+ Новий товар</button></div></div>
 <div class="msg" id="fm"></div><div id="ped"></div><div id="plist"></div>
 <div class="pact" id="pact" hidden><div class="rw"><b id="pselN">Вибрано: 0</b><label class="ck"><input type="checkbox" id="pall"> <span id="pallL">усі знайдені</span></label></div><div class="psrch"><select id="pa"><option value="">Що зробити з вибраними?</option>${PACT.map(x=>x[0]==="-"?`<option disabled>──────────</option>`:`<option value="${x[0]}">${x[1]}</option>`).join("")}</select><button data-act="pbulk">Застосувати</button></div><div id="pax"></div></div>`;
  loadP();
 }
-const PFL=[["","Усі"],["hit","Хіти"],["new","Новинки"],["spec","Спецпропозиції"],["sale","Зі старою ціною"],["noimg","Без фото"],["out","Немає в наявності"],["hid","Приховані"]];
-const PACT=[["hit1","✓ Позначити «Хіт продажу»"],["hit0","✕ Зняти «Хіт продажу»"],["new1","✓ Позначити «Новинка»"],["new0","✕ Зняти «Новинка»"],["spec1","✓ Спецпропозиція (з умовами)…"],["spec0","✕ Зняти спецпропозицію"],["sale0","✕ Прибрати стару ціну (зняти розпродаж)"],["-"],["in1","Є в наявності"],["in0","Немає в наявності"],["act1","Показувати на сайті"],["act0","Сховати з сайту"],["-"],["move","Перемістити в категорію…"]];
+const PFL=[["","Усі"],["sale","Зі старою ціною"],["noimg","Без фото"],["out","Немає в наявності"],["hid","Приховані"]];
+const PACT=[["sale0","✕ Прибрати стару ціну (зняти розпродаж)"],["-"],["in1","Є в наявності"],["in0","Немає в наявності"],["act1","Показувати на сайті"],["act0","Сховати з сайту"],["-"],["move","Перемістити в категорію…"]];
 const PUPD={hit1:{is_hit:true},hit0:{is_hit:false},new1:{is_new:true},new0:{is_new:false},spec0:{special:null},sale0:{old_price:null},in1:{in_stock:true},in0:{in_stock:false},act1:{active:true},act0:{active:false}};
 function pQuery(sel,opt){
  let q=sb.from("products").select(sel,opt);
