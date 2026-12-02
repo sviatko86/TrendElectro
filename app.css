@@ -1077,8 +1077,9 @@ body.tefx-words h1.ptitle:not(.tefx-in) .tefx-w{opacity:0;transform:translateY(.
 @property --te-hra{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes te-hit-run{to{--te-hra:360deg}}
 body.tehitrun .hm .sech h2.terunhit,body.tehitrun .htab.on{position:relative;isolation:isolate}
+body.tehitrun .hm .sech h2.terunhit{box-shadow:0 8px 22px rgba(255,166,61,.38)}
 body.tehitrun .htab.on{padding-left:16px;padding-right:16px;border-radius:12px;border-bottom-color:transparent}
-body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before,body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{content:"";position:absolute;inset:-3px;border-radius:15px;pointer-events:none;background:conic-gradient(from var(--te-hra),transparent 0 62%,rgba(255,170,70,.35) 74%,#ffb457 88%,#fff0cf 100%);animation:te-hit-run 3.2s linear infinite}
-body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before{padding:3px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
-body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{z-index:-1;filter:blur(9px);opacity:.75}
-@media (prefers-reduced-motion:reduce){body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before,body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{animation:none}}
+body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before,body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{content:"";position:absolute;inset:-4px;border-radius:16px;pointer-events:none;background:conic-gradient(from var(--te-hra),rgba(255,166,61,.12) 0 30%,rgba(255,166,61,.55) 55%,#ffa63d 78%,#ffe3a8 96%,rgba(255,166,61,.12) 100%);animation:te-hit-run 3s linear infinite}
+body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before{padding:4px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
+body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{z-index:-1;filter:blur(12px);opacity:.9}
+@media (prefers-reduced-motion:reduce){body.tehitrun .hm .sech h2.terunhit::before,body.tehitrun .htab.on::before,body.tehitrun .hm .sech h2.terunhit::after,body.tehitrun .htab.on::after{animation:none;background:rgba(255,166,61,.7)}}
