@@ -202,6 +202,41 @@ function teGreetHtml(){teGreetRv=false;if(!SHOP.greet_on)return"";
 /* ---------- підсвітка карток під курсором (вимикач glow_on в адмінці) ---------- */
 let teGlowRaf=0,teGlowEv=null;
 document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!document.body.classList.contains("teglow"))return;teGlowEv=e;if(teGlowRaf)return;teGlowRaf=requestAnimationFrame(()=>{teGlowRaf=0;const ev=teGlowEv,c=ev&&ev.target&&ev.target.closest?ev.target.closest(".card"):null;if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--tgx",Math.round(ev.clientX-r.left)+"px");c.style.setProperty("--tgy",Math.round(ev.clientY-r.top)+"px")})},{passive:true});
+/* ---------- живі ефекти (кожен вимикається окремо в адмінці, за замовчуванням вимкнені) ---------- */
+const tefxCls={fx_magnet:"tefx-magnet",fx_tilt:"tefx-tilt",fx_fly:"tefx-fly",fx_words:"tefx-words",fx_focus:"tefx-focus",fx_beam:"tefx-beam"};
+function tefxOn(k){return document.body.classList.contains(tefxCls[k])}
+function tefxApply(){for(const k in tefxCls)document.body.classList.toggle(tefxCls[k],!!(SHOP&&SHOP[k]))}
+const tefxFine=matchMedia("(hover:hover) and (pointer:fine)"),tefxCalm=matchMedia("(prefers-reduced-motion:reduce)");
+document.addEventListener("pointermove",e=>{
+ if(e.pointerType!=="mouse"||tefxCalm.matches||!tefxFine.matches)return;const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+ if(tefxOn("fx_magnet")){const b=t.closest(".add:not([disabled])");if(b){const r=b.getBoundingClientRect();b.style.transform="translate("+Math.round((e.clientX-r.left-r.width/2)*.1)+"px,"+Math.round((e.clientY-r.top-r.height/2)*.25)+"px)"}}
+ if(tefxOn("fx_tilt")){const m=t.closest("#pmain");if(m){const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;m.style.transform="perspective(900px) rotateX("+(-y*6).toFixed(2)+"deg) rotateY("+(x*6).toFixed(2)+"deg)"}}
+},{passive:true});
+document.addEventListener("pointerout",e=>{
+ const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+ const b=t.closest(".add");if(b&&b.style.transform&&!(e.relatedTarget&&b.contains(e.relatedTarget)))b.style.transform="";
+ const m=t.closest("#pmain");if(m&&m.style.transform&&!(e.relatedTarget&&m.contains(e.relatedTarget)))m.style.transform="";
+});
+/* товар «летить» у кошик: слухаємо клік окремо, наявну логіку додавання не чіпаємо */
+document.addEventListener("click",e=>{
+ if(!tefxOn("fx_fly")||tefxCalm.matches)return;const b=e.target.closest&&e.target.closest(".add[data-a]:not([disabled])");if(!b)return;
+ const box=b.closest(".card")||document,src=(b.closest(".card")?box.querySelector(".pic img"):document.querySelector("#pmain img")),cart=document.getElementById("cartBtn");
+ if(!src||!cart)return;const a=src.getBoundingClientRect(),c=cart.getBoundingClientRect();if(!a.width||!c.width)return;
+ const f=document.createElement("img");f.src=src.currentSrc||src.src;f.alt="";f.className="tefx-fly-img";
+ f.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px";document.body.appendChild(f);
+ const dx=c.left+c.width/2-(a.left+a.width/2),dy=c.top+c.height/2-(a.top+a.height/2);
+ const an=f.animate([{transform:"translate(0,0) scale(1)",opacity:.95},{transform:"translate("+dx*.55+"px,"+(dy*.55-60)+"px) scale(.45)",opacity:.95,offset:.55},{transform:"translate("+dx+"px,"+dy+"px) scale(.06)",opacity:.2}],{duration:720,easing:"cubic-bezier(.5,0,.6,1)"});
+ const done=()=>{f.remove();cart.classList.remove("tefx-bump");void cart.offsetWidth;cart.classList.add("tefx-bump")};an.onfinish=done;an.oncancel=done;
+},true);
+/* заголовок сторінки з'являється по словах */
+const tefxMo=new MutationObserver(()=>{
+ if(!tefxOn("fx_words")||tefxCalm.matches)return;const h=document.querySelector("#view h1.ptitle:not([data-tefx])");if(!h)return;h.dataset.tefx="1";
+ if(h.children.length||h.textContent.length>140)return;const w=h.textContent.trim().split(/\s+/);h.textContent="";
+ w.forEach((x,i)=>{const s=document.createElement("span");s.className="tefx-w";s.style.setProperty("--tefx-i",i);s.textContent=x;h.appendChild(s);if(i<w.length-1)h.appendChild(document.createTextNode(" "))});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add("tefx-in")));
+});
+tefxMo.observe(document.getElementById("view")||document.body,{childList:true});
+
 function route(){
  if(!/^#\/l\//.test(curH())&&Object.keys(LCART).length){Object.keys(LCART).forEach(id=>{if(M[id])cart[id]=Math.min(999,(cart[id]||0)+LCART[id])});LCART={};save();drawCart()}
  closeAll();lStop();{const v=$("view");v.classList.remove("pg");void v.offsetWidth;v.classList.add("pg")}$("sbuy").hidden=true;const h=curH();
@@ -990,7 +1025,7 @@ async function boot(){
  loadBanners();loadPromos();
  const pf=(async()=>{try{const g=await sb.auth.getSession();me=g.data.session?g.data.session.user:null;await loadProf()}catch(e){}})();
  try{await Promise.all([loadProducts(),loadSettings(),loadCats(),fetch(BASE+"img/map.json").then(r=>r.ok?r.json():[]).then(a=>{IMG=new Set(a)}).catch(()=>{}),fetch(BASE+"img/smap.json").then(r=>r.ok?r.json():[]).then(a=>{IMGS=new Set(a)}).catch(()=>{})]);imgMap()}catch(e){$("view").innerHTML='<div class="empty">Не вдалося завантажити каталог. Перевірте інтернет і оновіть сторінку.</div>';return}
- applyOrders();regBar();document.body.classList.toggle("fxon",!SHOP.anim_off);document.body.classList.toggle("teglow",!!SHOP.glow_on);document.documentElement.classList.toggle("tmoon-on",!SHOP.tmoon_off&&!!document.querySelector("#thBtn .tsq-art")&&!!document.querySelector("#cartBtn .tsq-art"));try{localStorage.setItem("te_tmoon",SHOP.tmoon_off?"0":"1")}catch(e){}applyLayout();build();ALLN=[];collectN(ROOT);initChat();drawFooter();
+ applyOrders();regBar();document.body.classList.toggle("fxon",!SHOP.anim_off);document.body.classList.toggle("teglow",!!SHOP.glow_on);tefxApply();document.documentElement.classList.toggle("tmoon-on",!SHOP.tmoon_off&&!!document.querySelector("#thBtn .tsq-art")&&!!document.querySelector("#cartBtn .tsq-art"));try{localStorage.setItem("te_tmoon",SHOP.tmoon_off?"0":"1")}catch(e){}applyLayout();build();ALLN=[];collectN(ROOT);initChat();drawFooter();
  await pf;
  route();drawCart();idxWarm();
  if(CATBG)setTimeout(catRefresh,1500);

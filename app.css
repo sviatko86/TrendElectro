@@ -1053,3 +1053,20 @@ p>.btn,p>.go,.empty>.btn,.empty>.go{margin:5px 8px 5px 0}
 .tmoon-on #cartBtn.tcart-full .tcart-d{opacity:0}
 .tmoon-on #cartBtn.tcart-full .tcart-n{opacity:1}
 .tmoon-on #cartBtn #cnt{z-index:2;top:-5px;left:auto;right:-6px;background:#e60023;color:#fff}
+
+/* ---------- живі ефекти (вмикаються в адмінці) ---------- */
+@property --tefxa{syntax:'<angle>';inherits:false;initial-value:0deg}
+@media (hover:hover) and (pointer:fine){
+body.tefx-magnet .add:not([disabled]){transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s}
+body.tefx-tilt #pmain{transition:transform .35s cubic-bezier(.22,1,.36,1);will-change:transform}
+body.tefx-focus #grid:hover .card{transition:filter .3s,opacity .3s}
+body.tefx-focus #grid:hover .card:not(:hover){filter:blur(1.5px);opacity:.62}
+}
+body.tefx-beam .bd.h{border:1px solid transparent;background:linear-gradient(#15191c,#15191c) padding-box,conic-gradient(from var(--tefxa),transparent 68%,#0ABAB5,transparent) border-box;animation:tefxspin 3.5s linear infinite}
+@keyframes tefxspin{to{--tefxa:360deg}}
+.tefx-fly-img{position:fixed;z-index:9999;pointer-events:none;object-fit:contain;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(16,24,28,.25)}
+#cartBtn.tefx-bump{animation:tefxbump .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tefxbump{40%{transform:scale(1.18)}}
+body.tefx-words h1.ptitle .tefx-w{display:inline-block;transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--tefx-i)*55ms)}
+body.tefx-words h1.ptitle:not(.tefx-in) .tefx-w{opacity:0;transform:translateY(.45em)}
+@media(prefers-reduced-motion:reduce){body.tefx-beam .bd.h{animation:none}}
