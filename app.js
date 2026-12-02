@@ -247,6 +247,7 @@ const tefxMt=new MutationObserver(()=>{
  if(!tefxOn("fx_type")||tefxCalm.matches)return;
  document.querySelectorAll("#view h1.ptitle:not([data-tefx-t]),#view .sech h2:not([data-tefx-t])").forEach(h=>{
   const t=h.textContent.trim();if(!t||t.length>60||h.children.length)return;
+  if(h.tagName==="H1"?curH().indexOf("#/c/")!==0:t!=="Каталог")return;
   h.dataset.tefxT=t;h.setAttribute("aria-label",t);h.style.minHeight=h.offsetHeight+"px";
   if(h.tagName==="H1"||!tefxIo)tefxTypeRun(h,t);else{h.textContent="";tefxIo.observe(h)}
  });
