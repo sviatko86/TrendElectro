@@ -355,7 +355,7 @@ function viewHome(){
  document.title="Trend Electro — електротовари та LED-освітлення";
  const tops=kids(ROOT),s=shop(),perks=(s.perks.filter(x=>x&&x.t).length?s.perks.filter(x=>x&&x.t).map((x,i)=>[PERKS[i%4][0],x.t,x.d||""]):PERKS);
  const TN={new:"Новинки",sale:"Розпродаж",special:"Спец. пропозиції"},tsets=["new","sale","special"].map(k=>({k,l:P.filter(SELS[k][2])})).filter(x=>x.l.length),hits=P.filter(SELS.hit[2]);
- const hitSec=hits.length?`<section class="sec tabsec"><div class="sech"><div><h2>Хіти продажу</h2></div>${hits.length>5?`<a href="#/sel/hit">Усі ${hits.length} →</a>`:""}</div>${hsc("hhit",hits.slice(0,15))}</section>`:"";
+ const hitSec=hits.length?`<section class="sec tabsec"><div class="sech"><div><h2 class="terunhit">Хіти продажу</h2></div>${hits.length>5?`<a href="#/sel/hit">Усі ${hits.length} →</a>`:""}</div>${hsc("hhit",hits.slice(0,15))}</section>`:"";
  const sets=(hitSec||tsets.length)?hitSec+(tsets.length?`<section class="sec tabsec"><div class="htabs" role="tablist">${tsets.map((x,i)=>`<button type="button" role="tab" class="htab${i?"":" on"}" data-ht="${x.k}">${TN[x.k]}</button>`).join("")}</div>${tsets.map((x,i)=>`<div class="hpane" data-pane="${x.k}"${i?" hidden":""}>${hsc("h"+x.k,x.l.slice(0,15))}${x.l.length>5?`<div class="allrow"><a href="#/sel/${x.k}">Усі ${x.l.length} →</a></div>`:""}</div>`).join("")}</section>`:""):"";
  const pop=sets?"":(P.length?`<section class="sec"><div class="sech"><div><h2>Популярне в каталозі</h2><p>По одному товару з кожного розділу — для натхнення</p></div><a href="#/c/">Весь каталог →</a></div>${hsc("hpop",pick())}</section>`:"");
  const msg=messengers();
@@ -1042,7 +1042,7 @@ async function boot(){
  loadBanners();loadPromos();
  const pf=(async()=>{try{const g=await sb.auth.getSession();me=g.data.session?g.data.session.user:null;await loadProf()}catch(e){}})();
  try{await Promise.all([loadProducts(),loadSettings(),loadCats(),fetch(BASE+"img/map.json").then(r=>r.ok?r.json():[]).then(a=>{IMG=new Set(a)}).catch(()=>{}),fetch(BASE+"img/smap.json").then(r=>r.ok?r.json():[]).then(a=>{IMGS=new Set(a)}).catch(()=>{})]);imgMap()}catch(e){$("view").innerHTML='<div class="empty">Не вдалося завантажити каталог. Перевірте інтернет і оновіть сторінку.</div>';return}
- applyOrders();regBar();document.body.classList.toggle("fxon",!SHOP.anim_off);document.body.classList.toggle("teglow",!!SHOP.glow_on);tefxApply();document.documentElement.classList.toggle("tmoon-on",!SHOP.tmoon_off&&!!document.querySelector("#thBtn .tsq-art")&&!!document.querySelector("#cartBtn .tsq-art"));try{localStorage.setItem("te_tmoon",SHOP.tmoon_off?"0":"1")}catch(e){}applyLayout();build();ALLN=[];collectN(ROOT);initChat();drawFooter();
+ applyOrders();regBar();document.body.classList.toggle("fxon",!SHOP.anim_off);document.body.classList.toggle("teglow",!!SHOP.glow_on);document.body.classList.toggle("tehitrun",!SHOP.hit_run_off);tefxApply();document.documentElement.classList.toggle("tmoon-on",!SHOP.tmoon_off&&!!document.querySelector("#thBtn .tsq-art")&&!!document.querySelector("#cartBtn .tsq-art"));try{localStorage.setItem("te_tmoon",SHOP.tmoon_off?"0":"1")}catch(e){}applyLayout();build();ALLN=[];collectN(ROOT);initChat();drawFooter();
  await pf;
  route();drawCart();idxWarm();
  if(CATBG)setTimeout(catRefresh,1500);
