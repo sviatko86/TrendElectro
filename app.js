@@ -58,8 +58,8 @@ const price=p=>{const r=rate(p);return Math.round(p.pr0*(1+r[0]/100)*(1-r[1]/100
 function oldPrice(p){const r=rate(p);if(r[1]>0)return Math.round(p.pr0*(1+r[0]/100)*100)/100;if(p.old>p.pr0)return Math.round(p.old*(1+r[0]/100)*100)/100;return 0}
 const bdN=()=>Math.min(14,Math.max(1,Math.round(+(SHOP&&SHOP.bday_days)||3)));const bdDays=()=>{const n=bdN();return n===1?"1 день":n<5?n+" дні":n+" днів"};
 const kyivDay=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);return Date.UTC(p[0],p[1]-1,p[2])};
-function bdayInfo(){if(!(SHOP&&SHOP.bday_on&&prof&&prof.birthday))return null;const pct=Math.min(90,+SHOP.bday_percent||0);if(pct<=0)return null;const b=String(prof.birthday).split("-").map(Number),t=kyivDay(),y=new Date(t).getUTCFullYear();
- for(const yy of[y-1,y]){let m=b[1],d=b[2];if(m===2&&d===29&&new Date(Date.UTC(yy,1,29)).getUTCMonth()!==1){d=28}const s=Date.UTC(yy,m-1,d);if(t>=s&&t<=s+(bdN()-1)*864e5){const st=new Date(s).toISOString().slice(0,10);return{pct,end:new Date(s+(bdN()-1)*864e5),start:st,claimed:String(prof.bday_claim||"").slice(0,10)===st}}}return null}
+function bdayInfo(){if(!(SHOP&&SHOP.bday_on&&prof&&prof.birthday))return null;const pct=Math.min(90,+SHOP.bday_percent||0);if(pct<=0)return null;const ok=String(prof.bday_ok_until||"").slice(0,10),okT=ok?Date.parse(ok+"T00:00:00Z"):0;if(okT&&okT>=kyivDay())return{pct,end:new Date(okT),start:ok,claimed:true};const b=String(prof.birthday).split("-").map(Number),t=kyivDay(),y=new Date(t).getUTCFullYear();
+ for(const yy of[y-1,y]){let m=b[1],d=b[2];if(m===2&&d===29&&new Date(Date.UTC(yy,1,29)).getUTCMonth()!==1){d=28}const s=Date.UTC(yy,m-1,d);if(t>=s&&t<=s+(bdN()-1)*864e5){const st=new Date(s).toISOString().slice(0,10);return{pct,end:new Date(s+(bdN()-1)*864e5),start:st,claimed:String(prof.bday_claim||"").slice(0,10)===st,wait:String(prof.bday_wait||"").slice(0,10)===st}}}return null}
 const bdPct=()=>{const b=bdayInfo();return b&&b.claimed?b.pct:0};
 function priceInfo(p){const pc0=price(p),o=oldPrice(p),pd=Math.max(prof?Math.max(+prof.discount_percent||0,bdPct(),cardPct()):0,LAPPLY),pc=pd>0?Math.round(pc0*(100-pd))/100:pc0,base=o||(pd>0?pc0:0),disc=base?Math.round((1-pc/base)*100):0;return{pc,base,disc,sale:o>0,pers:pd>0}}
 const saleBadges=i=>(i.disc>0||i.sale?`<span class="bd s">${i.sale?"Розпродаж":"Ваша знижка"}</span>`:"")+(i.disc>0?`<span class="bd s2">−${i.disc}%</span>`:"");
@@ -293,15 +293,18 @@ const hbL=(t)=>[...t].map((c,i)=>c===" "?'<span class="hbs"> </span>':`<i style=
 const hbDeco=()=>'<span class="hbd" aria-hidden="true"><b style="left:4%;--d:0s">🎈</b><b style="left:18%;--d:1.2s">🎉</b><b style="left:46%;--d:.6s">🎈</b><b style="left:70%;--d:1.8s">🎁</b><b style="left:88%;--d:.3s">🎈</b><u style="left:12%;top:18%;--d:0s">✨</u><u style="left:60%;top:12%;--d:.8s">✨</u><u style="left:80%;top:62%;--d:1.4s">⭐</u><u style="left:34%;top:70%;--d:.4s">✨</u></span>';
 const bdLines=(bi,nm)=>`<div class="hbn">${nm?esc(nm)+", вітаємо":"Вітаємо"} з днем народження!</div><div class="hbd2">Даруємо знижку <span class="hbpct">${bi.pct}%</span></div>`;
 const bdGift=()=>`<button class="bdgift2" data-bdact type="button"><span class="gbx" aria-hidden="true"><i class="gl"></i><i class="gb"></i><i class="gr"></i></span><span>Отримати знижку</span></button>`;
+const bdWaitBox=()=>`<div class="bdok">Заявку прийнято. Скоро підтвердимо вашу знижку 🎁</div>`;
+const bdAfter=bi=>bi.claimed?bdOk(bi):bi.wait?bdWaitBox():bdGift();
 const bdOk=bi=>`<div class="bdok">✓ Знижку −${bi.pct}% активовано. Діє до ${bi.end.toLocaleDateString("uk-UA",{timeZone:"UTC"})} включно.</div>`;
 function bdHome(){
  if(!bdOn())return"";const bi=bdayInfo();if(!bi)return"";
  const nm=(prof&&prof.full_name||"").split(" ")[0],pic=`<div class="hbtop"><img src="${esc(SHOP.bday_img||BASE+"hb-banner.webp")}" alt="" loading="lazy" onerror="this.style.display='none'"><canvas class="hbfx"></canvas><h2 class="hbh" aria-label="Happy Birthday">${hbL("Happy Birthday!")}</h2></div>`;
- return`<section class="bdhero hbpic">${pic}<div class="hbbody hbcol">${bdLines(bi,nm)}${bi.claimed?bdOk(bi):bdGift()}</div></section>`}
+ return`<section class="bdhero hbpic">${pic}<div class="hbbody hbcol">${bdLines(bi,nm)}${bdAfter(bi)}</div></section>`}
 async function bdAct(btn){
  if(!sb||!me)return;btn.disabled=true;document.querySelectorAll(".gbx").forEach(g=>g.classList.add("open"));confetti();
  await new Promise(r=>setTimeout(r,900));
  const r=await sb.rpc("claim_my_birthday");
+ if(r.data&&r.data.state==="wait"){await loadProf();const wp=$("bdpop");if(wp){wp.remove();document.body.style.overflow=""}route();toast("Заявку прийнято. Скоро підтвердимо знижку 🎁");return}
  if(r.error||!r.data||!r.data.ok){btn.disabled=false;document.querySelectorAll(".gbx").forEach(g=>g.classList.remove("open"));toast(r.error&&/claim_my_birthday|function/i.test(r.error.message||"")?"Знижка ще налаштовується. Спробуйте трохи пізніше.":"Не вдалося отримати знижку. Спробуйте пізніше.");return}
  await loadProf();const pop=$("bdpop");if(pop){pop.remove();document.body.style.overflow=""}
  route();window.scrollTo(0,0);document.body.classList.add("bdnew");setTimeout(()=>document.body.classList.remove("bdnew"),5000);
@@ -331,7 +334,7 @@ function hbFx(cv){
  return{start(){if(run||matchMedia("(prefers-reduced-motion:reduce)").matches)return;run=true;last=performance.now();raf=requestAnimationFrame(step)},stop(){run=false;cancelAnimationFrame(raf)}}}
 const hbIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{const f=e.target.__fx;if(!f)return;e.isIntersecting&&!document.hidden?f.start():f.stop()}),{threshold:.1}):null;
 function bdPopup(){
- if(document.getElementById("bdpop")||curH().indexOf("#/l/")===0)return;const bi=bdayInfo();if(!bi||bi.claimed)return;try{if(sessionStorage.bdp)return;sessionStorage.bdp=1}catch(e){}
+ if(document.getElementById("bdpop")||curH().indexOf("#/l/")===0)return;const bi=bdayInfo();if(!bi||bi.claimed||bi.wait)return;try{if(sessionStorage.bdp)return;sessionStorage.bdp=1}catch(e){}
  const nm=(prof&&prof.full_name||"").split(" ")[0],pc=`<div class="hbtop"><img src="${esc(SHOP.bday_img||BASE+"hb-banner.webp")}" alt="" onerror="this.style.display='none'"><canvas class="hbfx"></canvas><h2 class="hbh" aria-label="Happy Birthday">${hbL("Happy Birthday!")}</h2></div>`;
  const d=document.createElement("div");d.id="bdpop";d.className="bdpop";d.innerHTML=`<div class="bdpc" role="dialog" aria-modal="true"><button class="bdx" aria-label="Закрити">✕</button>${pc}<div class="bdpb">${bdLines(bi,nm)}${bdGift()}</div></div>`;
  d.addEventListener("click",e=>{if(e.target===d||e.target.closest(".bdx")){d.remove();document.body.style.overflow=""}});
@@ -341,6 +344,7 @@ document.addEventListener("visibilitychange",()=>{document.querySelectorAll("can
 function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const w=document.createElement("div");w.className="cfw";const c=["#0ABAB5","#ffd23f","#ff5d73","#7c5cff","#4cd964"];for(let i=0;i<46;i++){const e=document.createElement("i");e.style.cssText=`left:${Math.random()*100}%;background:${c[i%5]};animation-delay:${Math.random()*1.2}s;animation-duration:${2.4+Math.random()*1.8}s;transform:rotate(${Math.random()*360}deg)`;w.appendChild(e)}document.body.appendChild(w);setTimeout(()=>w.remove(),5200)}
 function bdResult(r,pct){
  const el=$("bdres");if(!el)return;
+ if(r.login){el.innerHTML=`<div class="bdcard"><h3>Дякуємо! 🎈</h3><p>${me?`Подарунок −${pct}% чекатиме у вашому кабінеті в тиждень дня народження.`:`Зареєструйтесь і вкажіть дату народження: подарунок −${pct}% чекатиме в кабінеті у ваш святковий тиждень.`} Для нових акаунтів може знадобитися наше підтвердження.</p><div class="bdbtns"><button class="go" data-bdlogin type="button">${me?"Відкрити кабінет":"Зареєструватися"}</button></div></div>`;return}
  if(r.state==="off"){el.innerHTML='<div class="msg">Акція зараз не діє. Зазирніть пізніше.</div>';return}
  if(r.state==="later"){el.innerHTML=`<div class="bdcard"><h3>Дякуємо! 🎈</h3><p>Ми запам’ятали ваш день народження. Коли він настане, завітайте на цю сторінку — і ви отримаєте подарунок −${pct}% на ${bdDays()}. Ми вас обов’язково привітаємо!</p></div>`;return}
  const u=new Date(r.until+"T00:00:00Z").toLocaleDateString("uk-UA",{timeZone:"UTC"});
@@ -908,7 +912,7 @@ function drawAcc(msg){
 }
 function bdayBlock(){
  if(!prof)return"";const bi=bdayInfo();
- const gift=bi?`<div class="bdgift">🎂 ${bi.claimed?`З днем народження! Знижка −${bi.pct}% активна до ${bi.end.toLocaleDateString("uk-UA",{timeZone:"UTC"})} включно.`:`З днем народження! Для вас знижка ${bi.pct}%.`}</div>${bi.claimed?"":bdGift()}`:"";
+ const gift=bi?`<div class="bdgift">🎂 ${bi.claimed?`З днем народження! Знижка −${bi.pct}% активна до ${bi.end.toLocaleDateString("uk-UA",{timeZone:"UTC"})} включно.`:`З днем народження! Для вас знижка ${bi.pct}%.`}</div>${bi.claimed?"":bi.wait?bdWaitBox():bdGift()}`:"";
  if(prof.birthday){return gift+`<div class="sku">Дата народження: ${esc(new Date(prof.birthday+"T00:00:00Z").toLocaleDateString("uk-UA",{timeZone:"UTC"}))}</div>`}
  return gift+`<div class="bdl">Дата народження${bdSel("rb")}</div><button type="button" class="go" id="rbsave">Зберегти дату народження</button><div class="sku">${SHOP&&SHOP.bday_on?`У тиждень дня народження — знижка ${+SHOP.bday_percent||0}%. `:""}Дату можна вказати лише один раз.</div>`}
 async function accClick(t){
@@ -1121,6 +1125,7 @@ document.addEventListener("DOMContentLoaded",boot);
   if(x=t.closest("[data-copy]")){const u=x.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Посилання скопійовано"),()=>toast(u));return}
   if(x=t.closest("[data-nshare]")){navigator.share({title:x.dataset.t,url:x.dataset.nshare}).catch(()=>{});return}
   if(x=t.closest("[data-bdact]")){bdAct(x);return}
+  if(t.closest("[data-bdlogin]")){if(!me)tab="up";drawAcc();panel("acc",true);return}
   if(x=t.closest("[data-bduse]")){openCart();applyPromo(x.dataset.bduse);return}
   if(x=t.closest("[data-bdcp]")){const u=x.dataset.bdcp;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Код скопійовано"),()=>toast(u));return}
   if(x=t.closest("[data-usepromo]")){openCart();applyPromo(x.dataset.usepromo);return}
