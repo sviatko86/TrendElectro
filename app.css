@@ -1088,3 +1088,21 @@ body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::bef
  body.tehitrun .htab{font-size:19px;padding:8px 22px;border-radius:12px;border-bottom-color:transparent}
  body.tehitrun .htab.on{background:var(--acc);color:var(--accink,#062826);box-shadow:0 8px 18px rgba(10,186,181,.28)}
 }
+/* Картки каталогу: фон-вітрина під фото та позначки за розміром фото (te-vitr) */
+#grid .card .pic{background:radial-gradient(120% 100% at 50% 18%,#fff 30%,#e9eef0 100%);border-radius:0 0 var(--r) var(--r);border-bottom:1px solid var(--line);container-type:inline-size}
+#grid .card .pic img{background:transparent;mix-blend-mode:multiply}
+#grid .card .pic:has(img):before{display:none}
+:root[data-theme="dark"] #grid .card .pic{background:radial-gradient(120% 100% at 50% 18%,#fff 35%,#dfe5e8 100%)}
+#grid .card .pic .bd{font-size:8.8px;font-size:clamp(7px,5.12cqw,9.6px);padding:.36em .73em;line-height:1.3;margin-bottom:0}
+#grid .card .pic .bds{gap:5px}
+#grid[data-d="list"] .card .bds{max-width:calc(100% - 4px);top:6px;gap:4px}
+#grid[data-d="list"] .card .name,#grid[data-d="list"] .card .m2{padding-right:42px}
+#grid[data-d="m"] .card .bds{top:6px;gap:4px;max-width:calc(100% - 36px)}
+#grid[data-d="s"] .card .bds{transform:none;top:auto;bottom:3px;max-width:100%;gap:1px}
+#grid[data-d="s"] .card .pic .bd{padding:.12em .5em;line-height:1.25}
+#grid[data-d="s"] .card .bd:after{display:none}
+@media (min-width:700px){#grid[data-d="m"] .card .bds,#grid[data-d="s"] .card .bds{max-width:calc(100% - 4px)}}
+@media (max-width:380px){
+#grid[data-d="m"] .card .pic .bd{font-size:6.5px;padding:.36em .35em;letter-spacing:-.01em}
+#grid[data-d="s"] .card .pic .bd{font-size:6.5px;padding:0 3px}
+}
