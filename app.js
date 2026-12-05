@@ -68,10 +68,12 @@ const oldHtml=p=>{const o=oldPrice(p);return o?`<s>${money(o)}</s>`:""};
 
 /* ---------- картка товару ---------- */
 function packHtml(p,big){if(SHOP.pack_off&&!(p.po>1))return"";const pr=priceInfo(p).pc;let h="";if(p.po>1){h=`Продається лише пачками по <b>${p.po} шт</b> · ≈ ${money(pr/p.po)} за 1 шт`}else if(p.pq>0){h=`Продається цілою бухтою: <b>${p.pq} м</b> · ≈ ${money(pr/p.pq)} за 1 м`}else{const t=[];if(p.ip>1)t.push("В упаковці: <b>"+p.ip+" шт</b>");h=t.join(" · ")}return h?`<div class="pk${big?" big":""}">${h}</div>`:""}
+/* значок «датчик руху» на фото: товари з датчиком руху, крім самих датчиків і механізмів */
+function teMotion(n){n=String(n||"");return/датчик(ом)?\s+руху/i.test(n)&&!/^\s*(датчик|механізм)/i.test(n)?'<span class="temotion"><small>датчик руху</small><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 2h16v4a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/><circle cx="16" cy="9" r="3.6" fill="#fff"/><path d="M11 16q5 4 10 0M7 20q9 6.5 18 0M3 24q13 8 26 0"/></svg></span>':""}
 function card(p){
  const out=!p.st,pi=priceInfo(p),u="#/p/"+encodeURIComponent(p.id);
  const b=(p.hit?'<span class="bd h">Хіт продажу</span>':"")+(p.nw?'<span class="bd n">Новинка</span>':"")+(p.ofr?'<span class="bd p">Спецпропозиція</span>':"")+saleBadges(pi);
- return `<article class="card"><a class="pic" href="${u}" aria-label="${esc(p.n)}">${img(p.img,400,400,p.n)}${b?`<div class="bds">${b}</div>`:""}</a><button class="fv${fav[p.id]?" on":""}" data-f="${esc(p.id)}" aria-label="Додати в обране">${ico("heart")}</button>${cmpOn()?`<button class="cmpb${CMP.includes(p.id)?" on":""}" data-cmp="${esc(p.id)}" aria-label="Порівняти" title="Порівняти">${ico("cmp")}</button>`:""}<div class="body">${vDots(p)}<a class="name" href="${u}">${esc(p.n)}</a><div class="m2"><span class="sku">Арт. ${esc(p.id)}</span>${out?'<span class="stock no">Немає</span>':'<span class="stock">В наявності</span>'}</div>${priceHtml(pi)}${packHtml(p)}<button class="add" data-a="${esc(p.id)}"${out?" disabled":""}>${out?"Немає в наявності":ico("cart")+"Купити"}</button></div></article>`;
+ return `<article class="card"><a class="pic" href="${u}" aria-label="${esc(p.n)}">${img(p.img,400,400,p.n)}${teMotion(p.n)}${b?`<div class="bds">${b}</div>`:""}</a><button class="fv${fav[p.id]?" on":""}" data-f="${esc(p.id)}" aria-label="Додати в обране">${ico("heart")}</button>${cmpOn()?`<button class="cmpb${CMP.includes(p.id)?" on":""}" data-cmp="${esc(p.id)}" aria-label="Порівняти" title="Порівняти">${ico("cmp")}</button>`:""}<div class="body">${vDots(p)}<a class="name" href="${u}">${esc(p.n)}</a><div class="m2"><span class="sku">Арт. ${esc(p.id)}</span>${out?'<span class="stock no">Немає</span>':'<span class="stock">В наявності</span>'}</div>${priceHtml(pi)}${packHtml(p)}<button class="add" data-a="${esc(p.id)}"${out?" disabled":""}>${out?"Немає в наявності":ico("cart")+"Купити"}</button></div></article>`;
 }
 
 /* ---------- дані ---------- */
@@ -660,7 +662,7 @@ async function viewProduct(id){
  QTY=1;PTAB="info";document.title=p.n+" — Trend Electro";
  const pi=priceInfo(p),o=pi.base,pc=pi.pc,disc=pi.disc;
  $("view").innerHTML=`<nav class="crumbs"><a href="#/">Головна</a>${p.c.map((n,i)=>`<span>›</span><a href="${href(p.c.slice(0,i+1))}">${esc(n)}</a>`).join("")}</nav>
-<div class="pgrid"><div class="pl"><div class="pm"><div class="pimg" id="pmain"${zoomOn()?' data-z="1" tabindex="0" role="button" aria-label="Збільшити фото"':""}>${img(p.img,900,900,p.n,1)}</div><div class="thumbs" id="pthumbs"></div></div><div class="box pkbox"><h3>Основні характеристики</h3><div id="pkey"><div class="sku">Завантаження…</div></div></div></div><div class="pinfo"><h1>${esc(p.n)}</h1>
+<div class="pgrid"><div class="pl"><div class="pm"><div class="pimg" id="pmain"${zoomOn()?' data-z="1" tabindex="0" role="button" aria-label="Збільшити фото"':""}>${img(p.img,900,900,p.n,1)}${teMotion(p.n)}</div><div class="thumbs" id="pthumbs"></div></div><div class="box pkbox"><h3>Основні характеристики</h3><div id="pkey"><div class="sku">Завантаження…</div></div></div></div><div class="pinfo"><h1>${esc(p.n)}</h1>
 <div class="meta"><span>Артикул: <b>${esc(p.id)}</b></span>${p.b?`<span>Бренд: <a href="#/c/" data-brand="${esc(p.b)}">${esc(p.b)}</a></span>`:""}</div>${vBlock(p)}
 <div class="avail${p.st?"":" no"}">${p.st?ico("check")+stkTxt(p):"Немає в наявності"}</div>
 <div class="bigprice${disc>0?" sale":""}">${money(pc)}${pi.base>pc?`<s>${money(pi.base)}</s>`:""}${disc>0?`<span class="bds2">${saleBadges(pi)}</span>`:""}</div>${packHtml(p,1)}${p.ofr?`<div class="spbox"><span class="bd p">Спеціальна пропозиція</span><div>${esc(p.ofr)}</div></div>`:""}
@@ -716,7 +718,7 @@ function zoomOpen(){
  function close(fromPop){
   if(!ZB)return;window.removeEventListener("popstate",onPop);document.removeEventListener("keydown",onKey,true);
   document.documentElement.classList.remove("zlock");d.remove();ZB=null;
-  if(many){const pm=$("pmain");if(pm){pm.innerHTML=img(urls[idx],900,900);document.querySelectorAll("#pthumbs button").forEach((b,k)=>b.classList.toggle("on",k===idx))}}
+  if(many){const pm=$("pmain");if(pm){const tm=pm.querySelector(".temotion");pm.innerHTML=img(urls[idx],900,900);if(tm)pm.appendChild(tm);document.querySelectorAll("#pthumbs button").forEach((b,k)=>b.classList.toggle("on",k===idx))}}
   if(!fromPop&&history.state&&history.state.zlb)history.back();
   if(opener&&opener.focus&&document.contains(opener))try{opener.focus({preventScroll:true})}catch(e){}
  }
@@ -995,7 +997,7 @@ document.addEventListener("click",e=>{
  if(d.fclr!==undefined){F.a={};F.stock=false;F.lim=24;renderGrid();return}
  if(d.sb){const id=d.sb;cart[id]=(cart[id]||0)+1;save();drawCart();toast("Додано в кошик",1);return}
  if(t.id==="ftog"){F.fo=!F.fo;$("fpan").hidden=!F.fo;return}
- if(d.ph){const m=$("pmain");if(m)m.innerHTML=img(d.ph,900,900);document.querySelectorAll("#pthumbs button").forEach(b=>b.classList.toggle("on",b===t));return}
+ if(d.ph){const m=$("pmain");if(m){const tm=m.querySelector(".temotion");m.innerHTML=img(d.ph,900,900);if(tm)m.appendChild(tm)}document.querySelectorAll("#pthumbs button").forEach(b=>b.classList.toggle("on",b===t));return}
  if(d.sc){const r=$(d.sc);if(r)r.scrollBy({left:(+d.d)*r.clientWidth*.9,behavior:"smooth"});return}
  if(d.nav){const v=d.nav;if(v==="home")location.hash="#/";if(v==="cat")openCatMenu();if(v==="fav")location.hash="#/fav";if(v==="cart")openCart();if(v==="acc"){drawAcc();panel("acc",true)}return}
  if(t.id==="buy"){const n=Math.max(1,Math.min(stkMax(M[t.dataset.id]),+$("pq").value||1)),id=t.dataset.id;cart[id]=(cart[id]||0)+n;save();drawCart();toast(n>1?"Додано в кошик: "+n+" шт.":"Додано в кошик",1);return}
@@ -1181,7 +1183,7 @@ function lSimple(L){
  const sale=pr.save>0,price=one?`<div class="lxpr">${sale?`<div class="lxw"><small>Було</small><s class="lxo">${money(pr.s)}</s></div>`:""}<div class="lxw"><small>${sale?"Тепер":"Ціна"}</small><b class="lxn">${money(pr.l)}</b></div>${sale?`<span class="lxp">−${pr.pct}%</span>`:""}</div>${sale?`<div class="lxsv">Ви економите ${money(pr.save)}</div>`:""}`:"";
  const cta=`<div class="lxcta"><button class="lbtn lxbtn" data-lgo="${one?"order":"prods"}">${one?(sale?"Замовити зі знижкою":"Замовити"):(SHOP.orders_off&&lFix()?"Дивитись товари":"Обрати товар")}</button>${one?`<a class="lxlnk" href="${esc(lSite(p.id))}" target="_blank" rel="noopener">${sale?"Перевірити ціну на сайті ↗":"Дивитись на сайті ↗"}</a>`:""}</div>`;
  const ims=one?[p.img].concat(p.ims||[]).filter(Boolean):[];
- const right=one?`<div class="lxim"><div class="lxpic" id="pmain"${zoomOn()?' data-z="1" tabindex="0" role="button" aria-label="Збільшити фото"':""}>${img(p.img,900,900,p.n)}</div>${sale?`<span class="lxbadge">−${pr.pct}%</span>`:""}${ims.length>1?`<div class="thumbs" id="pthumbs">${ims.slice(0,6).map((u,i)=>`<button data-ph="${esc(u)}" class="${i?"":"on"}" aria-label="Фото ${i+1}">${img(u,120,120)}</button>`).join("")}</div>`:""}</div>`:"";
+ const right=one?`<div class="lxim"><div class="lxpic" id="pmain"${zoomOn()?' data-z="1" tabindex="0" role="button" aria-label="Збільшити фото"':""}>${img(p.img,900,900,p.n)}${teMotion(p.n)}</div>${sale?`<span class="lxbadge">−${pr.pct}%</span>`:""}${ims.length>1?`<div class="thumbs" id="pthumbs">${ims.slice(0,6).map((u,i)=>`<button data-ph="${esc(u)}" class="${i?"":"on"}" aria-label="Фото ${i+1}">${img(u,120,120)}</button>`).join("")}</div>`:""}</div>`:"";
  const hero=`<section class="lsec lxh${one?"":" lxh1"}${th.bg?" lxbg":""}"${th.bg?` style="background-image:linear-gradient(rgba(5,15,20,.45),rgba(5,15,20,.45)),url('${esc(th.bg)}')"`:""}><div class="lxl">${ttl?`<span class="lxk">${esc(ttl)}</span>`:""}${one&&p.b?`<span class="lxk lxk2">${esc(p.b)}</span>`:""}<h1>${esc(one?p.n:(b.title||L.title||"Акція"))}</h1>${b.sub?`<p class="lxsub">${esc(b.sub)}</p>`:""}
   ${one&&rows.length?`<ul class="lxb">${rows.slice(0,4).map(r=>`<li><span>${esc(r[0])}</span> <b>${esc(r[1])}</b></li>`).join("")}</ul>`:""}
   ${!one?`<div class="lxs3">${all.filter(x=>x.img).slice(0,3).map(x=>`<span>${img(x.img,300,300,x.n)}</span>`).join("")}</div>`:""}${price}${e?`<div class="lxtl">До кінця акції:</div>${lTiles(e)}`:""}${cta}${one?`<div class="lxst">${p.st?"✓ В наявності":"Немає в наявності"} · Арт. ${esc(p.id)}</div>`:""}</div>${right}</section>`;
