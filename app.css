@@ -1085,6 +1085,7 @@ body.tehitrun .bds,body.tehitrun .spbox,body.tehitrun .bds2{isolation:isolate}
 body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{content:"";position:absolute;inset:-3px;border-radius:inherit;z-index:-1;pointer-events:none;background:conic-gradient(from var(--te-hra),rgba(255,214,10,.3) 0 25%,rgba(255,214,10,.7) 55%,#ffd60a 78%,#fff7b8 96%,rgba(255,214,10,.3) 100%);filter:blur(1.6px);animation:te-hit-run 2.6s linear infinite}
 @media (prefers-reduced-motion:reduce){body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::before{animation:none;background:rgba(255,214,10,.85)}}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){
+ body.tehitrun .htabs{border-bottom:0;overflow:visible}
  body.tehitrun .htab{font-size:19px;padding:8px 22px;border-radius:12px;border-bottom-color:transparent}
  body.tehitrun .htab.on{background:var(--acc);color:var(--accink,#062826);box-shadow:0 8px 18px rgba(10,186,181,.28)}
 }
