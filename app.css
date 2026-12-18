@@ -1128,3 +1128,28 @@ body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::bef
 .temotion svg{width:13px;height:11px}
 .pimg .temotion{right:12px;bottom:10px}.pimg .temotion small{font-size:10px}.pimg .temotion svg{width:18px;height:15px}
 .pimg[data-z] .temotion{bottom:60px}
+
+/* ---- компактні рядки: каталог (режим «Список») і кошик, як у рахунку: фото, назва, кількість, сума в одну лінію ---- */
+#grid[data-d="list"]{gap:6px}
+#grid[data-d="list"] .card{grid-template-columns:56px minmax(0,1fr);align-items:center;border-radius:10px;box-shadow:none}
+#grid[data-d="list"] .pic{width:48px;height:48px;aspect-ratio:auto;align-self:center;margin:6px 0 6px 8px;border:1px solid var(--line);border-radius:8px}
+#grid[data-d="list"] .body{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:1px 8px;padding:6px 8px 6px 4px}
+#grid[data-d="list"] .body>*{min-width:0}
+#grid[data-d="list"] .name{grid-column:1;font-size:12.5px;line-height:1.3;-webkit-line-clamp:3;min-height:0}
+#grid[data-d="list"] .m2,#grid[data-d="list"] .bds{display:none}
+#grid[data-d="list"] .body .pk{grid-column:1;order:0;font-size:11px;margin:0}
+#grid[data-d="list"] .body .price{grid-column:2;grid-row:1/span 2;order:0;margin:0;font-size:14px;white-space:nowrap;align-self:center}
+#grid[data-d="list"] .body .add{grid-column:3;grid-row:1/span 2;order:0;margin:0;max-width:none;width:36px;height:36px;font-size:0;gap:0;padding:0;align-self:center}
+#grid[data-d="list"] .body .add svg{width:18px;height:18px}
+#grid[data-d="list"] .body .add:disabled{width:76px;height:auto;min-height:30px;padding:3px 4px;font-size:10px;line-height:1.15;text-align:center;white-space:normal}
+#grid[data-d="list"] .fv,#grid[data-d="list"] .cmpb{width:20px;height:20px;left:10px;right:auto;transform:none}
+#grid[data-d="list"] .fv{top:8px}
+#grid[data-d="list"] .cmpb{top:auto;bottom:8px}
+#grid[data-d="list"] .fv svg,#grid[data-d="list"] .cmpb svg{width:12px;height:12px}
+@media (min-width:640px){
+ #grid[data-d="list"] .card{grid-template-columns:64px minmax(0,1fr)}
+ #grid[data-d="list"] .pic{width:56px;height:56px}
+ #grid[data-d="list"] .name{font-size:13.5px;-webkit-line-clamp:2}
+ #grid[data-d="list"] .body .price{font-size:15px}
+ #grid[data-d="list"] .body .add:not(:disabled){width:auto;height:36px;font-size:13px;gap:6px;padding:0 14px}
+}
