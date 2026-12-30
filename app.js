@@ -173,7 +173,11 @@ function messengers(){
 
 /* ---------- слайдер і акції ---------- */
 let lastTouch=0;
-function setBcls(i){bix=i;document.querySelectorAll("#slider .sl").forEach((e,k)=>e.classList.toggle("on",k===i));document.querySelectorAll("#slider .dots button").forEach((e,k)=>e.classList.toggle("on",k===i))}
+/* відеобанер: картинка *-vposter.webp + поруч відео *.mp4 з тією ж назвою (назва без -vposter, з -banner) */
+function teVbanPlay(){document.querySelectorAll("#slider .sl video.tevban").forEach(v=>{if(v.closest(".sl").classList.contains("on")){const p=v.play();if(p)p.catch(()=>{})}else{v.pause();try{v.currentTime=0}catch(e){}}})}
+function teVbanAdd(s){if(matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;
+ s.querySelectorAll(".sl img").forEach(im=>{const u=im.getAttribute("src")||"";if(!/-vposter\.webp$/.test(u))return;const v=document.createElement("video");v.className="tevban";v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-hidden","true");v.preload="auto";v.addEventListener("playing",()=>v.classList.add("go"));v.src=u.replace(/-vposter\.webp$/,"-banner.mp4");im.after(v)})}
+function setBcls(i){bix=i;document.querySelectorAll("#slider .sl").forEach((e,k)=>e.classList.toggle("on",k===i));teVbanPlay();document.querySelectorAll("#slider .dots button").forEach((e,k)=>e.classList.toggle("on",k===i))}
 function showB(i,smooth){const far=Math.abs(i-bix)>1;setBcls(i);const t=document.getElementById("strack");if(t)t.scrollTo({left:i*t.clientWidth,behavior:smooth===false||far?"auto":"smooth"})}
 function drawSlider(){
  clearInterval(btm);const s=$("slider"),h=$("home");if(!s)return;
@@ -181,7 +185,7 @@ function drawSlider(){
  if(h)h.hidden=true;s.hidden=false;
  s.innerHTML='<div class="strack" id="strack">'+BN.map((b,i)=>{const t=(b.title||b.subtitle)?`<div class="slt">${b.title?`<b>${esc(b.title)}</b>`:""}${esc(b.subtitle||"")}</div>`:"";const im=`<img src="${esc(b.image_url)}" alt="${esc(b.title||"")}"${i?' loading="lazy"':' fetchpriority="high"'}>`;return b.link?`<a class="sl" href="${esc(b.link)}" draggable="false">${im}${t}</a>`:`<div class="sl">${im}${t}</div>`}).join("")+'</div>'+(BN.length>1?`<button type="button" class="sarr l" data-sa="-1" aria-label="Попередній банер">‹</button><button type="button" class="sarr r" data-sa="1" aria-label="Наступний банер">›</button><div class="dots">${BN.map((_,i)=>`<button data-b="${i}" aria-label="Банер ${i+1}"></button>`).join("")}</div>`:"");
  s.querySelectorAll(".sl").forEach((e,i)=>e.style.setProperty("--bg",`url("${String(BN[i].image_url||"").replace(/["\\\n]/g,encodeURIComponent)}")`));{const fi=s.querySelector(".sl img"),ar=()=>{if(fi&&fi.naturalWidth)s.style.setProperty("--bar",(fi.naturalWidth/fi.naturalHeight).toFixed(3))};if(fi)fi.complete?ar():fi.addEventListener("load",ar,{once:true})}
- showB(0,false);const tr=$("strack");
+ teVbanAdd(s);showB(0,false);const tr=$("strack");
  if(BN.length>1&&tr){let st=null;tr.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const k=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(k!==bix)setBcls(k)},80)},{passive:true});["touchstart","pointerdown","wheel"].forEach(ev=>tr.addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true}));
   btm=setInterval(()=>{if(Date.now()-lastTouch>9000&&document.visibilityState==="visible")showB((bix+1)%BN.length)},6000)}
 }

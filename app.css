@@ -1169,3 +1169,7 @@ body.tehitrun .bd.h::before,body.tehitrun .bd.n::before,body.tehitrun .bd.p::bef
  .row .qty{gap:6px}
  .row .qty button{width:30px;height:30px}
 }
+/* відеобанер поверх картинки: повторює її розміри й обрізку */
+.sl video.tevban{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+.sl video.tevban.go{opacity:1}
+@media (max-width:640px){.sl video.tevban{left:-42.857%;width:142.857%;max-width:none;object-fit:cover}}
