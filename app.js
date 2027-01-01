@@ -260,6 +260,17 @@ const tefxMt=new MutationObserver(()=>{
 });
 tefxMt.observe(document.getElementById("view")||document.body,{childList:true});
 
+/* SEO: у посиланнях на товари, розділи й поради стоять справжні адреси сторінок (їх бачить Google).
+   Звичайний клік працює як раніше: на мить повертаємо внутрішню адресу #/… */
+const teSeoTr={а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ie",ж:"zh",з:"z",и:"y",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ь:"",ю:"iu",я:"ia",ё:"e",э:"e",ы:"y",ъ:""};
+const teSeoSlug=(t,n=70)=>String(t).toLowerCase().replace(/[а-яіїєґёэыъ]/g,c=>teSeoTr[c]??"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,n).replace(/-+$/,"")||"x";
+function teSeoUrl(h){try{let m;
+ if(m=h.match(/^#\/p\/([^/?]+)$/)){const p=M[decodeURIComponent(m[1])];return p?BASE+"p/"+teSeoSlug(p.n,60)+"-"+teSeoSlug(p.id,24)+"/":""}
+ if(m=h.match(/^#\/c\/([^?]+)$/))return BASE+"c/"+m[1].split("/").filter(Boolean).map(x=>teSeoSlug(decodeURIComponent(x))).join("/")+"/";
+ if(m=h.match(/^#\/guide\/([a-z0-9-]*)$/))return BASE+"poradu/"+(m[1]?m[1]+"/":"")}catch(e){}return ""}
+function teSeoFix(a){if("brand" in a.dataset)return;const h=a.getAttribute("href"),u=teSeoUrl(h);if(u){a.dataset.teh=h;a.setAttribute("href",u)}}
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches("a[href^='#/']"))teSeoFix(n);n.querySelectorAll("a[href^='#/']").forEach(teSeoFix)}))).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-teh]");if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const u=a.getAttribute("href");a.setAttribute("href",a.dataset.teh);setTimeout(()=>a.setAttribute("href",u),0)},true);
 function route(){
  if(!/^#\/l\//.test(curH())&&Object.keys(LCART).length){Object.keys(LCART).forEach(id=>{if(M[id])cart[id]=Math.min(999,(cart[id]||0)+LCART[id])});LCART={};save();drawCart()}
  closeAll();lStop();{const v=$("view");v.classList.remove("pg");void v.offsetWidth;v.classList.add("pg")}$("sbuy").hidden=true;const h=curH();
