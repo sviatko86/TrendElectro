@@ -1,6 +1,7 @@
 // Генерує: сторінки товарів і категорій (p/, c/), sitemap.xml, robots.txt, фото у img/ (стиснені).
 // Запускається GitHub Action щодня і вручну. Нічого не змінює в базі даних.
 import fs from "fs";
+import crypto from "crypto";
 const SITE = (process.env.SITE || "https://trendelectro.com.ua").replace(/\/$/, "");
 const MAXIMG = +(process.env.MAXIMG || 500);
 const cfg = fs.readFileSync("config.js", "utf8");
@@ -116,7 +117,11 @@ const imgUrl = p => HAVE.has(safe(p.id)) ? `${SITE}/img/${safe(p.id)}.webp` : p.
 /* ---------- сторінки ---------- */
 const TPL = fs.readFileSync("index.html", "utf8");
 const abs = h => h.replace(/(href|src)="(app\.css|app\.js|config\.js|logo\d\.webp|manifest\.webmanifest|apple-touch-icon\.png|supabase\.js|img\/map\.json)([^"]*)"/g, `$1="${SITE}/$2$3"`);
+/* чесні дати в карті сайту: дата сторінки змінюється лише коли змінився її вміст (пам'ять у lastmod.json) */
+const teLmHash = new Map();
+const teLmSum = t => crypto.createHash("sha1").update(t).digest("hex").slice(0, 12);
 function page({ title, desc, url, hash, body, ld, image }) {
+  teLmHash.set(url, teLmSum(JSON.stringify([title, desc, body, ld, image || ""])));
   let h = abs(TPL).replace(/<link rel="canonical"[^>]*>\n?/, "");
   h = h.replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}">`);
@@ -143,7 +148,7 @@ const crumbLd = (path, last) => ({ "@context": "https://schema.org", "@type": "B
 const RETURN = { "@type": "MerchantReturnPolicy", applicableCountry: "UA", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail" };
 const warnOf = d => String(d || "").split(/\n+/).map(x => x.trim()).filter(x => /^Увага:?/.test(x)).map(x => x.replace(/^Увага:?\s*/, "")).join(" ");
 function faqOf(p, pr) {
-  const q = [[`Скільки коштує ${p.name}?`, `Ціна в Trend Electro: ${money(pr)} (станом на ${today}).`], [`Чи є ${p.name} в наявності?`, p.st ? "Так, товар є в наявності." : "Зараз товару немає в наявності."]];
+  const q = [[`Скільки коштує ${p.name}?`, `Ціна в Trend Electro: ${money(pr)} .`], [`Чи є ${p.name} в наявності?`, p.st ? "Так, товар є в наявності." : "Зараз товару немає в наявності."]];
   if (p.brand) q.push(["Який бренд товару?", p.brand + "."]);
   const w = warnOf(p.d); if (w) q.push(["На що звернути увагу перед покупкою?", w.charAt(0).toUpperCase() + w.slice(1)]);
   q.push(["Який артикул товару?", p.id + "."]);
@@ -271,7 +276,12 @@ try {
   console.log("promo pages:", LN.length);
 } catch (e) { console.log("landings skipped:", e.message); }
 
-fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${esc(u[0])}</loc><lastmod>${today}</lastmod><priority>${u[1]}</priority></url>`).join("\n")}\n</urlset>\n`);
+teLmHash.set(SITE + "/", teLmSum(TPL.replace(/\?v=\d+/g, "")));
+let teLmOld = {}; try { teLmOld = JSON.parse(fs.readFileSync("lastmod.json", "utf8")) } catch (e) { }
+const teLmNew = {};
+urls.forEach(u => { const h = teLmHash.get(u[0]) || "", o = teLmOld[u[0]]; teLmNew[u[0]] = o && o[0] === h ? o : [h, today] });
+fs.writeFileSync("lastmod.json", JSON.stringify(teLmNew));
+fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${esc(u[0])}</loc><lastmod>${teLmNew[u[0]][1]}</lastmod><priority>${u[1]}</priority></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 if (SEO_AI) {
   const tops = [...nodes.values()].filter(n => n.path.length === 1).sort((a, b) => b.items.length - a.items.length);
